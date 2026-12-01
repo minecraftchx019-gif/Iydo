@@ -171,27 +171,28 @@ html,body{background-color:#ffffff!important;background-image:none!important}
 }
 
 /* === andos-ff-playstore-hero === */
-.ff-ps-hero-wrap{position:relative;width:100%;background:#0b0d0a;overflow:hidden}
-.ff-ps-banner{position:relative;width:100%;overflow:hidden;background:#0b0d0a}
+.ff-ps-hero-wrap{position:relative;width:100%;background:#0d0f12;overflow:hidden}
+.ff-ps-banner{position:relative;width:100%;overflow:hidden;background:#0d0f12}
 .ff-ps-banner img{width:100%;height:auto;display:block}
-.ff-ps-banner-fade{position:absolute;left:0;right:0;bottom:0;height:58%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(13,15,18,0) 0%,rgba(13,15,18,0.28) 34%,rgba(13,15,18,0.72) 64%,#0d0f12 85%,#0d0f12 100%)}
-.ff-trailer-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;transition:opacity .2s ease}
+.ff-ps-banner-fade{position:absolute;left:0;right:0;bottom:0;height:62%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(13,15,18,0) 0%,rgba(13,15,18,0.22) 28%,rgba(13,15,18,0.62) 56%,rgba(13,15,18,0.92) 82%,#0d0f12 100%)}
+.ff-trailer-center{position:absolute;inset:0;padding-bottom:34px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;transition:opacity .2s ease}
 .ff-ps-banner.is-playing .ff-trailer-center{opacity:0;pointer-events:none}
 .ff-trailer-smoke{position:relative;display:inline-flex;align-items:center;justify-content:center;pointer-events:auto}
-.ff-trailer-smoke::before,.ff-trailer-smoke::after{content:"";position:absolute;inset:-26px -44px;border-radius:999px;pointer-events:none;filter:blur(18px)}
-.ff-trailer-smoke::before{background:radial-gradient(ellipse at 42% 52%,rgba(255,255,255,0.20) 0%,rgba(203,213,225,0.10) 42%,rgba(11,13,10,0) 74%);animation:ffSmokeDriftA 5.5s ease-in-out infinite alternate}
-.ff-trailer-smoke::after{background:radial-gradient(ellipse at 60% 46%,rgba(248,113,113,0.16) 0%,rgba(255,255,255,0.12) 38%,rgba(11,13,10,0) 72%);animation:ffSmokeDriftB 6.8s ease-in-out infinite alternate}
-@keyframes ffSmokeDriftA{0%{transform:translate(-6px,2px) scale(.95);opacity:.72}100%{transform:translate(8px,-4px) scale(1.08);opacity:1}}
-@keyframes ffSmokeDriftB{0%{transform:translate(7px,3px) scale(1.04);opacity:.68}100%{transform:translate(-7px,-3px) scale(.94);opacity:.95}}
-.ff-trailer-btn{position:relative;z-index:2;display:inline-flex;align-items:center;gap:9px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:rgba(15,18,22,0.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#ffffff;font-size:15px;font-weight:700;letter-spacing:0.01em;box-shadow:0 12px 30px rgba(0,0,0,0.48),inset 0 1px 0 rgba(255,255,255,0.18);cursor:pointer;transition:transform .16s ease,background .2s ease}
-.ff-trailer-btn:hover{background:rgba(20,24,30,0.74);transform:scale(1.03)}
+.ff-trailer-smoke::before,.ff-trailer-smoke::after{content:"";position:absolute;inset:-20px -34px;border-radius:999px;pointer-events:none;filter:blur(18px)}
+.ff-trailer-smoke::before{background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0.52) 0%,rgba(13,15,18,0.28) 48%,rgba(13,15,18,0) 76%);animation:ffSmokeDriftA 5.5s ease-in-out infinite alternate}
+.ff-trailer-smoke::after{background:radial-gradient(ellipse at 55% 48%,rgba(255,255,255,0.10) 0%,rgba(148,163,184,0.06) 40%,rgba(13,15,18,0) 74%);animation:ffSmokeDriftB 6.8s ease-in-out infinite alternate}
+@keyframes ffSmokeDriftA{0%{transform:translate(-4px,2px) scale(.96);opacity:.8}100%{transform:translate(5px,-3px) scale(1.06);opacity:1}}
+@keyframes ffSmokeDriftB{0%{transform:translate(5px,2px) scale(1.04);opacity:.7}100%{transform:translate(-5px,-2px) scale(.95);opacity:.95}}
+.ff-trailer-btn{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,0.11);background:rgba(18,20,24,0.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f1f3f4;font-family:"Roboto","Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;font-weight:500;letter-spacing:0.01em;box-shadow:0 8px 26px rgba(0,0,0,0.45);cursor:pointer;transition:transform .16s ease,background .2s ease}
+.ff-trailer-btn:hover{background:rgba(24,27,32,0.78);transform:scale(1.03)}
 .ff-trailer-btn:active{transform:scale(0.97)}
-.ff-ps-info{position:relative;z-index:4;background:linear-gradient(180deg,rgba(13,15,18,0) 0px,rgba(13,15,18,0.88) 16px,#0d0f12 28px,#0d0f12 100%);padding:6px 18px 16px;margin-top:-24px;display:flex;align-items:flex-start;gap:18px;font-family:"Google Sans","Plus Jakarta Sans","Roboto",-apple-system,BlinkMacSystemFont,sans-serif}
-.ff-ps-appicon{width:76px;height:76px;border-radius:16px;overflow:hidden;flex:0 0 auto;background:#181b20;border:1px solid rgba(255,255,255,0.10);box-shadow:0 10px 26px rgba(0,0,0,0.48);margin-top:2px}
+.ff-ps-info{position:relative;z-index:4;background:linear-gradient(180deg,rgba(13,15,18,0) 0px,rgba(13,15,18,0.62) 28px,#0d0f12 52px,#0d0f12 100%);padding:0 16px 16px 20px;margin-top:-52px;display:flex;align-items:flex-start;gap:18px;font-family:"Roboto","Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif}
+.ff-ps-appicon{width:72px;height:72px;border-radius:15px;overflow:hidden;flex:0 0 auto;background:#181b20;border:1px solid rgba(255,255,255,0.08);box-shadow:0 10px 26px rgba(0,0,0,0.52);margin-top:2px}
 .ff-ps-appicon img{width:100%;height:100%;object-fit:cover;display:block}
 .ff-ps-meta{flex:1;min-width:0}
-.ff-ps-title{margin:0;color:#e8eaed;font-size:24px;font-weight:500;line-height:1.24;letter-spacing:-0.015em}
-.ff-ps-dev{margin:6px 0 0;color:#00a876;font-size:13px;font-weight:500;letter-spacing:0.025em;text-transform:uppercase}
+.ff-ps-title{margin:0;color:#e8eaed;font-size:clamp(19px,5.5vw,23.5px);font-weight:500;line-height:1.24;letter-spacing:-0.01em}
+.ff-ps-title-line1{display:block;white-space:nowrap}
+.ff-ps-dev{margin:8px 0 0;color:#00a876;font-size:13px;font-weight:500;letter-spacing:0.025em;text-transform:uppercase}
 .ff-ps-sub{margin:3px 0 0;color:#9aa0a6;font-size:12.5px;font-weight:400;letter-spacing:0.005em}
 .ff-ps-white-fade{width:100%;height:68px;background:linear-gradient(180deg,#0d0f12 0%,#1f2329 22%,#525862 46%,#9ca3af 68%,#e2e6ec 86%,#ffffff 100%)}
 @keyframes ffKbZoom{0%{transform:scale(1)}100%{transform:scale(1.1) translate(-1%,-1%)}}
