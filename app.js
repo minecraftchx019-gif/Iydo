@@ -1470,33 +1470,6 @@ window.initFfPlanRail=function(){
             <div class="page-enter">
                 ${selectedService==="freefire"?`<div id="ffTopWhiteCanvas" style="width:100%;background:#ffffff;margin-bottom:14px;"><div class="ff-ps-hero-wrap"><div class="ff-ps-banner" id="ffPsBanner"><img src="${window.FF_BEN10_HERO_B64}" alt="Free Fire x Ben 10" draggable="false"><div class="ff-ps-banner-fade" aria-hidden="true"></div><div class="ff-trailer-center"><span class="ff-trailer-smoke"><button type="button" onclick="playFFBannerTrailer()" class="ff-trailer-btn" aria-label="Watch Trailer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><polygon points="7,4 20,12 7,20"></polygon></svg><span>Trailer</span></button></span></div></div><div class="ff-ps-info"><div class="ff-ps-appicon"><img src="${window.FF_MAX_LOGO_B64||getServiceLogoUrl("freefire")}" alt="Free Fire MAX" draggable="false"></div><div class="ff-ps-meta"><h1 class="ff-ps-title"><span class="ff-ps-title-line1">Free Fire MAX: Storm</span>Arena</h1><p class="ff-ps-dev">GARENA INTERNATIONAL I</p><p class="ff-ps-sub">In-app purchases</p></div></div><div class="ff-ps-wave-bottom" aria-hidden="true"></div></div></div>`:renderDynamicServiceHeader(e,t,favorites)}
 
-                <!-- Trust Signal Strip - modern assurance bar -->
-                <div style="margin:0 16px;display:flex;align-items:stretch;background:#fff;border:1px solid #eef2f7;border-radius:18px;overflow:hidden;box-shadow:0 16px 34px -20px rgba(15,23,42,.22);">
-                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;">
-                        <span style="width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;background:linear-gradient(145deg,#fbbf24,#f97316);box-shadow:0 6px 14px -6px rgba(249,115,22,.5);"><i class="fa-solid fa-bolt"></i></span>
-                        <b style="font-size:10px;font-weight:900;color:#0f172a;">Fast Delivery</b>
-                        <span style="font-size:7.5px;font-weight:800;letter-spacing:.05em;color:#94a3b8;text-transform:uppercase;">0-60 sec</span>
-                    </div>
-                    <div style="width:1px;background:#eef2f7;"></div>
-                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;">
-                        <span style="width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;background:linear-gradient(145deg,#34d399,#059669);box-shadow:0 6px 14px -6px rgba(16,185,129,.5);"><i class="fa-solid fa-shield-halved"></i></span>
-                        <b style="font-size:10px;font-weight:900;color:#0f172a;">100% Secure</b>
-                        <span style="font-size:7.5px;font-weight:800;letter-spacing:.05em;color:#94a3b8;text-transform:uppercase;">RBI-grade</span>
-                    </div>
-                    <div style="width:1px;background:#eef2f7;"></div>
-                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;">
-                        <span style="width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;background:linear-gradient(145deg,#60a5fa,#2563eb);box-shadow:0 6px 14px -6px rgba(59,130,246,.5);"><i class="fa-solid fa-headset"></i></span>
-                        <b style="font-size:10px;font-weight:900;color:#0f172a;">24/7 Support</b>
-                        <span style="font-size:7.5px;font-weight:800;letter-spacing:.05em;color:#94a3b8;text-transform:uppercase;">WhatsApp</span>
-                    </div>
-                    <div style="width:1px;background:#eef2f7;"></div>
-                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;">
-                        <span style="width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;background:linear-gradient(145deg,#a78bfa,#7c3aed);box-shadow:0 6px 14px -6px rgba(139,92,246,.5);"><i class="fa-solid fa-rotate-left"></i></span>
-                        <b style="font-size:10px;font-weight:900;color:#0f172a;">Refund Policy</b>
-                        <span style="font-size:7.5px;font-weight:800;letter-spacing:.05em;color:#94a3b8;text-transform:uppercase;">Easy claims</span>
-                    </div>
-                </div>
-
                 ${d}
 
                 ${selectedService==="freefire"?renderFfPlanRail():""}
