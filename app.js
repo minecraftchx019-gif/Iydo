@@ -202,13 +202,39 @@ tailwind.config = {
         }
 }catch(_e){}
 ;
-/* === script-9 === */
+/* === andosBootScript === */
+(function(){
+  function hide(){
+    var el=document.getElementById("andosBoot");
+    if(!el||el.classList.contains("is-done"))return;
+    el.classList.add("is-done");
+    setTimeout(function(){try{el.remove()}catch(e){}},420);
+  }
+  window.andosBootHide=hide;
+  // hide as soon as the app has actually painted content
+  function check(){
+    var app=document.getElementById("app");
+    var has = app && app.children.length>0 && (app.innerText||"").trim().length>40;
+    if(has){ hide(); return true; }
+    return false;
+  }
+  var tries=0;
+  var t=setInterval(function(){
+    tries++;
+    if(check()||tries>240){ clearInterval(t); if(tries>240) hide(); }
+  },120);
+  window.addEventListener("load",function(){ setTimeout(function(){ if(!check()) setTimeout(hide, 2500); },80); });
+  // hard safety net
+  setTimeout(hide, 15000);
+})();
+;
+/* === script-10 === */
 /* Lazy loaders: heavy libs only when actually needed */
     window.__loadLib = function (name, src) { return new Promise(function (res, rej) { if (window[name]) return res(window[name]); var sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onload = function () { res(window[name]); }; sc.onerror = rej; document.head.appendChild(sc); }); };
     window.ensureHtml2Canvas = function () { return window.__loadLib('html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'); };
     window.ensureQRCode = function () { return window.__loadLib('QRCode', 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); };
 ;
-/* === script-10 === */
+/* === script-11 === */
 (function () {
         function block(e) {
           var t = e.target;

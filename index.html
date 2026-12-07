@@ -72,11 +72,59 @@
 
 
 
-<link href="./styles.css" rel="stylesheet"/></head>
+<link href="./styles.css" rel="stylesheet"/><style id="andosBootCss">
+#andosBoot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;transition:opacity .32s ease,visibility .32s ease}
+#andosBoot.is-done{opacity:0;visibility:hidden;pointer-events:none}
+.andos-boot-inner{display:flex;flex-direction:column;align-items:center;gap:14px}
+.andos-boot-mark{position:relative;width:58px;height:58px;display:flex;align-items:center;justify-content:center}
+.andos-boot-ring{position:absolute;inset:0;border-radius:50%;border:2.5px solid #e6edf5;border-top-color:#4f46e5;animation:andosBootSpin .8s linear infinite}
+.andos-boot-dot{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8b5cf6,#4f46e5);box-shadow:0 0 0 5px rgba(79,70,229,.10);animation:andosBootPulse 1.4s ease-in-out infinite}
+.andos-boot-text{font-family:'Google Sans',system-ui,-apple-system,sans-serif;font-weight:700;font-size:17px;letter-spacing:.16em;color:#0f172a}
+.andos-boot-sub{font-family:'Google Sans',system-ui,-apple-system,sans-serif;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#94a3b8}
+@keyframes andosBootSpin{to{transform:rotate(360deg)}}
+@keyframes andosBootPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.16);opacity:1}}
+@media (prefers-reduced-motion:reduce){.andos-boot-ring{animation:none;border-top-color:#e6edf5}.andos-boot-dot{animation:none}}
+</style></head>
 <!--YG-->
 <!-- SECTION: APP & PROFILE STYLES (andos4) -->
 
 <body>
+<div aria-label="Loading ANDOS" aria-live="polite" id="andosBoot">
+<div class="andos-boot-inner">
+<div class="andos-boot-mark">
+<span class="andos-boot-ring"></span>
+<span class="andos-boot-dot"></span>
+</div>
+<div class="andos-boot-text">ANDOS</div>
+<div class="andos-boot-sub">Loading store</div>
+</div>
+</div>
+<script id="andosBootJs">
+(function(){
+  function hide(){
+    var el=document.getElementById("andosBoot");
+    if(!el||el.classList.contains("is-done"))return;
+    el.classList.add("is-done");
+    setTimeout(function(){try{el.remove()}catch(e){}},420);
+  }
+  window.andosBootHide=hide;
+  function check(){
+    var app=document.getElementById("app");
+    var has = app && app.children.length>0 && (app.innerText||"").trim().length>40;
+    if(has){ hide(); return true; }
+    return false;
+  }
+  var tries=0;
+  var t=setInterval(function(){
+    tries++;
+    if(check()||tries>240){ clearInterval(t); if(tries>240) hide(); }
+  },120);
+  window.addEventListener("load",function(){ setTimeout(function(){ if(!check()) setTimeout(hide,2500); },80); });
+  setTimeout(hide,15000);
+})();
+</script>
+
+
 <!-- ==================== LAYOUT / BOOT LOADER ==================== -->
 <!-- ANDOS – Enterprise SaaS Boot Loader – v2026.1 -->
 <!-- Replace: <div id="bootLoader"> ... </div> -->
