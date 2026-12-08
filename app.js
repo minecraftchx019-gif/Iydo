@@ -2532,32 +2532,67 @@ Issue:
                     ${l}
                 </div>
             </div>
-        `}function NotificationCenterPage(){const e=getNotifications(),t={success:"fa-check-circle",error:"fa-circle-xmark",info:"fa-circle-info",warning:"fa-triangle-exclamation"},a={success:"text-emerald-500",error:"text-rose-500",info:"text-blue-500",warning:"text-amber-500"};return window.markNotificationsRead(),`
-            <div class="page-enter">
-                <div class="px-6 py-6">
-                    <button onclick="navigate('home')" class="back-btn bg-gray-100 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm mb-4 flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Store</button>
-                    <div class="flex items-center justify-between">
-                        <div><h1 class="text-3xl font-black tracking-tight text-gray-900">Notification Center</h1><p class="text-gray-500 text-sm mt-1">Silent system message log &mdash; all activity recorded here.</p></div>
-                        ${e.length?'<button onclick="clearNotifications()" class="text-xs font-bold text-rose-500 bg-rose-50 px-3 py-2 rounded-xl hover:bg-rose-100 transition-all">Clear All</button>':""}
-                    </div>
-                </div>
-                <div class="px-5 pb-12 space-y-2.5">
-                    ${e.length?e.map(n=>{const i=new Date(n.at);return`<div class="notif-log-item bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-start gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center flex-shrink-0"><i class="fa-solid ${t[n.type]||"fa-bell"} ${a[n.type]||"text-gray-400"} text-lg"></i></div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-bold text-gray-900 leading-snug break-words">${escapeHtml(n.message)}</p>
-                                <p class="text-[10px] text-gray-400 font-medium mt-1">${i.toLocaleString("en-IN")}</p>
-                            </div>
-                        </div>`}).join(""):`
-                        <div class="empty-state flex flex-col items-center justify-center py-20 text-center">
-                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4"><i class="fa-solid fa-bell-slash text-gray-300 text-3xl"></i></div>
-                            <h3 class="text-lg font-bold text-gray-700">No notifications yet</h3>
-                            <p class="text-sm text-gray-400 mt-1">System messages will silently appear here.</p>
-                        </div>
-                    `}
-                </div>
-            </div>
-        `}function escapePdfText(e){return String(e!=null?e:"").normalize("NFKD").replace(/[^\x20-\x7E]/g,"").replace(/([\\()])/g,"\\$1")}function createSimplePdf(e){const t=["BT","/F1 11 Tf","50 790 Td","15 TL"];e.forEach((s,l)=>{l&&t.push("T*"),t.push("("+escapePdfText(s)+") Tj")}),t.push("ET");const a=t.join(`
+        `}function NotificationCenterPage(){
+  /* ---------- data ---------- */
+  var items = (typeof getNotifications === "function" ? getNotifications() : []) || [];
+  if (!Array.isArray(items)) items = [];
+  try { window.markNotificationsRead(); } catch(e){}
+
+  var ICONS = {
+    success: "fa-check",
+    error:   "fa-xmark",
+    warning: "fa-exclamation",
+    info:    "fa-info"
+  };
+
+  function row(n){
+    var type = ICONS[n.type] ? n.type : "info";
+    var when = new Date(n.at || Date.now());
+    var stamp = when.toLocaleString("en-IN", {
+      day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"
+    });
+    return '' +
+      '<li class="nc-item" data-type="' + type + '">' +
+        '<span class="nc-item-icon"><i class="fa-solid ' + (ICONS[type] || "fa-bell") + '"></i></span>' +
+        '<span class="nc-item-body">' +
+          '<span class="nc-item-text">' + escapeHtml(n.message || "") + '</span>' +
+          '<span class="nc-item-time">' + escapeHtml(stamp) + '</span>' +
+        '</span>' +
+      '</li>';
+  }
+
+  var listHtml = items.length
+    ? '<ul class="nc-list">' + items.map(row).join("") + '</ul>'
+    : '' +
+      '<div class="nc-empty">' +
+        '<span class="nc-empty-icon"><i class="fa-regular fa-bell"></i></span>' +
+        '<p class="nc-empty-title">Nothing here yet</p>' +
+        '<p class="nc-empty-copy">Order updates and account alerts will appear here.</p>' +
+      '</div>';
+
+  /* ---------- markup ---------- */
+  return '' +
+  '<div class="page-enter nc-page">' +
+
+    '<header class="nc-header">' +
+      '<button type="button" class="nc-back" onclick="navigate(\'home\')" aria-label="Back to store">' +
+        '<i class="fa-solid fa-arrow-left"></i>' +
+      '</button>' +
+      '<h1 class="nc-title">Notifications</h1>' +
+      (items.length
+        ? '<button type="button" class="nc-clear" onclick="clearNotifications()">Clear</button>'
+        : '<span class="nc-header-spacer"></span>') +
+    '</header>' +
+
+    '<div class="nc-meta">' +
+      '<span class="nc-count">' + items.length + (items.length === 1 ? " message" : " messages") + '</span>' +
+    '</div>' +
+
+    '<main class="nc-main">' + listHtml + '</main>' +
+
+  '</div>';
+}
+function escapePdfText(e){return String(e!=null?e:"").normalize("NFKD").replace(/[^\x20-\x7E]/g,"").replace(/([\\()])/g,"\\$1")}function createSimplePdf(e){const t=["BT","/F1 11 Tf","50 790 Td","15 TL"];e.forEach((s,l)=>{l&&t.push("T*"),t.push("("+escapePdfText(s)+") Tj")}),t.push("ET");const a=t.join(`
 `),n=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>","<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>","<< /Length "+a.length+` >>
 stream
 `+a+`
