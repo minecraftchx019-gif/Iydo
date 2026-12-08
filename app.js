@@ -2533,7 +2533,75 @@ Issue:
                 </div>
             </div>
         `}function NotificationCenterPage(){
-  return '<div style="min-height:100vh;background:#ffffff"></div>';
+  /* Simple notification list. */
+  var all = [];
+  try { all = getNotifications() || []; } catch(err){ all = []; }
+  if (!Array.isArray(all)) all = [];
+
+  var ICONS = {
+    success: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#22c55e\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.2 12.3l2.6 2.6 5-5.2\"/></svg>",
+    info:    "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#3b82f6\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5\"/><circle cx=\"12\" cy=\"8\" r=\"1.1\" fill=\"#3b82f6\" stroke=\"none\"/></svg>",
+    warning: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.2l8.4 14.6a1.2 1.2 0 01-1 1.8H4.6a1.2 1.2 0 01-1-1.8z\"/><path d=\"M12 9.5v4\"/><circle cx=\"12\" cy=\"16.4\" r=\"1\" fill=\"#f59e0b\" stroke=\"none\"/></svg>",
+    error:   "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9l-6 6M9 9l6 6\"/></svg>",
+    offer:   "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f97362\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5V5.6A1.6 1.6 0 015.6 4h3.9v2.2a2.5 2.5 0 105 0V4h3.9A1.6 1.6 0 0120 5.6v3.9h-2.2a2.5 2.5 0 100 5H20v3.9a1.6 1.6 0 01-1.6 1.6h-3.9v-2.2a2.5 2.5 0 10-5 0V20H5.6A1.6 1.6 0 014 18.4v-3.9h2.2a2.5 2.5 0 100-5z\"/></svg>"
+  };
+
+  var TITLES = {
+    success: "Order Delivered",
+    info: "Top-Up Update",
+    warning: "Low Wallet Balance",
+    error: "Payment Failed",
+    offer: "Upgrade Offer"
+  };
+
+  function tone(n){
+    var t = (n && n.type) || "info";
+    if (t === "success" || t === "error" || t === "warning" || t === "info") return t;
+    return "info";
+  }
+
+  function ago(ts){
+    var d = new Date(ts || Date.now());
+    var s = Math.max(1, Math.floor((Date.now() - d.getTime()) / 1000));
+    if (s < 60) return "Just now";
+    var m = Math.floor(s / 60);
+    if (m < 60) return m + (m === 1 ? " minute ago" : " minutes ago");
+    var hr = Math.floor(m / 60);
+    if (hr < 24) return hr + (hr === 1 ? " hour ago" : " hours ago");
+    var dy = Math.floor(hr / 24);
+    if (dy < 7) return dy + (dy === 1 ? " day ago" : " days ago");
+    var wk = Math.floor(dy / 7);
+    if (wk < 5) return wk + (wk === 1 ? " week ago" : " weeks ago");
+    return d.toLocaleDateString();
+  }
+
+  var rows = all.map(function(n){
+    var t = tone(n);
+    var title = (n && n.title) ? n.title : (TITLES[t] || "Notification");
+    var msg = (n && n.message) ? n.message : "";
+    return '<div class="nt-row">'
+      + '<div class="nt-ico">' + (ICONS[t] || ICONS.info) + '</div>'
+      + '<div class="nt-body">'
+      +   '<p class="nt-name">' + escapeHtml(title) + '</p>'
+      +   (msg ? '<p class="nt-desc">' + escapeHtml(msg) + '</p>' : '')
+      +   '<p class="nt-time">' + ago(n && n.at) + '</p>'
+      + '</div>'
+      + '<button type="button" class="nt-more" onclick="deleteNotification(\'' + escapeHtml(String((n && n.id) || "")) + '\')" aria-label="Options">'
+      +   '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+      +   '<circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>'
+      + '</button>'
+      + '</div>';
+  }).join("");
+
+  return '<div class="nt-wrap">'
+    + '<div class="nt-head">'
+    +   '<button type="button" class="nt-back" onclick="navigate(\'home\')" aria-label="Back">'
+    +     '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5"/><path d="M11 5.5L4.5 12l6.5 6.5"/></svg>'
+    +   '</button>'
+    +   '<h1 class="nt-title">Notifications</h1>'
+    + '</div>'
+    + '<div class="nt-list">' + (rows || '<div class="nt-empty">No notifications yet</div>') + '</div>'
+    + '</div>';
 }
 
 function escapePdfText(e){return String(e!=null?e:"").normalize("NFKD").replace(/[^\x20-\x7E]/g,"").replace(/([\\()])/g,"\\$1")}function createSimplePdf(e){const t=["BT","/F1 11 Tf","50 790 Td","15 TL"];e.forEach((s,l)=>{l&&t.push("T*"),t.push("("+escapePdfText(s)+") Tj")}),t.push("ET");const a=t.join(`
