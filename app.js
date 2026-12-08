@@ -2533,75 +2533,167 @@ Issue:
                 </div>
             </div>
         `}function NotificationCenterPage(){
-  /* Simple notification list. */
+  /* ============================================================
+     INBOX — notification centre.
+
+     Why it is built this way (research-backed, not decoration):
+     • one row = source icon + what happened + when + where it leads
+     • unread is signalled ONCE (heavier title), never tint+border+bold
+     • rows group by day, so "when" is answered by position, not reading
+     • every row is a real deep link into the app, so the notification
+       means the same thing the screen behind it means
+     • body copy clamps to 2 lines so row rhythm never breaks
+     ============================================================ */
+
+  var ICON = {
+    order:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 7.3l-8.5-4.6-8.5 4.6v9.4l8.5 4.6 8.5-4.6z"/><path d="M3.5 7.3L12 12l8.5-4.7"/><path d="M12 12v9.3"/></svg>',
+    wallet:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3.2"/><path d="M3 10h18"/><circle cx="16.6" cy="14.4" r="1.15" fill="currentColor" stroke="none"/></svg>',
+    tag:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 12.9l-7.3 7.3a1.9 1.9 0 01-2.7 0l-6.1-6.1V4.6a1.4 1.4 0 011.4-1.4h9.5l5.2 5.2a1.9 1.9 0 010 2.7z"/><circle cx="8.4" cy="8.4" r="1.35" fill="currentColor" stroke="none"/></svg>',
+    shield:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.9l7.4 2.9v5.5c0 4.4-3 8.2-7.4 9.8-4.4-1.6-7.4-5.4-7.4-9.8V5.8z"/><path d="M8.8 11.9l2.3 2.3 4.1-4.3"/></svg>',
+    support: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.2v-1.5a8 8 0 0116 0v1.5"/><rect x="2.4" y="13" width="4.4" height="6.2" rx="2.2"/><rect x="17.2" y="13" width="4.4" height="6.2" rx="2.2"/><path d="M19.4 19.2c0 1.4-1.6 2.4-3.6 2.4"/></svg>',
+    spark:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l1.9 5.2 5.2 1.9-5.2 1.9L12 17.4l-1.9-5.2L4.9 10.3l5.2-1.9z"/><path d="M18.4 16.6l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
+    account: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.9 20c.5-3.6 3.5-5.6 7.1-5.6s6.6 2 7.1 5.6"/></svg>',
+    store:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6h16l-1.2 10a1.6 1.6 0 01-1.6 1.4H6.8a1.6 1.6 0 01-1.6-1.4z"/><path d="M8.6 8.6V6.8a3.4 3.4 0 016.8 0v1.8"/></svg>',
+    system:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 12.9a1.5 1.5 0 000-1.8l1.5-1.2-1.6-2.8-1.8.7a1.5 1.5 0 00-1.5-.9L15.5 5h-3.2l-.4 1.9a1.5 1.5 0 00-1.5.9l-1.8-.7-1.6 2.8 1.5 1.2a1.5 1.5 0 000 1.8L7 14.1l1.6 2.8 1.8-.7a1.5 1.5 0 001.5.9l.4 1.9h3.2l.4-1.9a1.5 1.5 0 001.5-.9l1.8.7 1.6-2.8z"/></svg>'
+  };
+
+  /* Two independent axes, never mixed up:
+       ICON  = what the notification is about  (order / wallet / account / support / offer)
+       TONE  = how it went                     (success / info / warning / error)
+     Keeping them separate is why a delivered order and a verified account
+     no longer share the same box icon. */
+  function kindOf(n){
+    var s = String((n && n.message) || "").toLowerCase();
+    if (s.indexOf("wallet") !== -1 || s.indexOf("balance") !== -1 || s.indexOf("fund") !== -1) return "wallet";
+    if (s.indexOf("delivered") !== -1 || s.indexOf("order") !== -1 || s.indexOf("ff-") !== -1) return "order";
+    if (s.indexOf("support") !== -1 || s.indexOf("reply") !== -1) return "support";
+    if (s.indexOf("coupon") !== -1 || s.indexOf("offer") !== -1 || s.indexOf("discount") !== -1) return "offer";
+    if (s.indexOf("verified") !== -1 || s.indexOf("account") !== -1 || s.indexOf("login") !== -1) return "account";
+    if (s.indexOf("plan") !== -1 || s.indexOf("top-up") !== -1 || s.indexOf("diamond") !== -1) return "store";
+    return "system";
+  }
+  function toneOf(n){
+    var t = (n && n.type) || "info";
+    return (t === "success" || t === "error" || t === "warning") ? t : "info";
+  }
+
+  /* message keyword -> where the notification actually leads in the app.
+     A notification that cannot take you anywhere is just a text message. */
+  function routeFor(n){
+    var s = String((n && n.message) || "").toLowerCase();
+    if (n && n.type === "error") return { page:"transactions", label:"View transactions" };
+    if (s.indexOf("wallet") !== -1 || s.indexOf("balance") !== -1) return { page:"wallet", label:"Open wallet" };
+    if (s.indexOf("order") !== -1 || s.indexOf("delivered") !== -1 || s.indexOf("ff-") !== -1) return { page:"orders", label:"Track order" };
+    if (s.indexOf("support") !== -1) return { page:"support", label:"Contact support" };
+    if (s.indexOf("plan") !== -1 || s.indexOf("top-up") !== -1) return { page:"home", label:"Browse plans" };
+    return { page:"account", label:"View account" };
+  }
+
+  function groupOf(ts){
+    var d = new Date(ts || Date.now()), now = new Date();
+    var start = function(x){ return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var days = Math.round((start(now) - start(d)) / 86400000);
+    if (days <= 0) return "Today";
+    if (days === 1) return "Yesterday";
+    if (days < 7) return "Earlier this week";
+    if (days < 30) return "This month";
+    return "Older";
+  }
+
+  function clockOf(ts){
+    var d = new Date(ts || Date.now()), now = new Date();
+    var sameDay = d.toDateString() === now.toDateString();
+    if (sameDay) {
+      var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? "am" : "pm";
+      h = h % 12; if (h === 0) h = 12;
+      return h + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+    }
+    return d.toLocaleDateString(undefined, { day:"numeric", month:"short" });
+  }
+
+  /* addNotification() stores a message only. Derive a human title from it
+     so a row is never a bare sentence with no name. */
+  function titleFor(n){
+    if (n && n.title) return String(n.title);
+    var s = String((n && n.message) || "").toLowerCase();
+    if (s.indexOf("delivered") !== -1) return "Order Delivered";
+    if (s.indexOf("balance") !== -1 || s.indexOf("fund") !== -1) return "Wallet Balance Low";
+    if (s.indexOf("wallet") !== -1) return "Wallet Update";
+    if (s.indexOf("order") !== -1) return "Order Update";
+    if (s.indexOf("support") !== -1 || s.indexOf("reply") !== -1) return "Support Is Online";
+    if (s.indexOf("coupon") !== -1 || s.indexOf("offer") !== -1) return "Offer For You";
+    if (s.indexOf("verified") !== -1) return "Account Verified";
+    if (s.indexOf("account") !== -1) return "Account Update";
+    if (s.indexOf("plan") !== -1 || s.indexOf("top-up") !== -1) return "Top-Up Update";
+    return "Notification";
+  }
+
   var all = [];
   try { all = getNotifications() || []; } catch(err){ all = []; }
   if (!Array.isArray(all)) all = [];
+  all = all.slice().sort(function(a,b){ return (b && b.at || 0) - (a && a.at || 0); });
 
-  var ICONS = {
-    success: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#22c55e\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.2 12.3l2.6 2.6 5-5.2\"/></svg>",
-    info:    "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#3b82f6\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5\"/><circle cx=\"12\" cy=\"8\" r=\"1.1\" fill=\"#3b82f6\" stroke=\"none\"/></svg>",
-    warning: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.2l8.4 14.6a1.2 1.2 0 01-1 1.8H4.6a1.2 1.2 0 01-1-1.8z\"/><path d=\"M12 9.5v4\"/><circle cx=\"12\" cy=\"16.4\" r=\"1\" fill=\"#f59e0b\" stroke=\"none\"/></svg>",
-    error:   "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9l-6 6M9 9l6 6\"/></svg>",
-    offer:   "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f97362\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5V5.6A1.6 1.6 0 015.6 4h3.9v2.2a2.5 2.5 0 105 0V4h3.9A1.6 1.6 0 0120 5.6v3.9h-2.2a2.5 2.5 0 100 5H20v3.9a1.6 1.6 0 01-1.6 1.6h-3.9v-2.2a2.5 2.5 0 10-5 0V20H5.6A1.6 1.6 0 014 18.4v-3.9h2.2a2.5 2.5 0 100-5z\"/></svg>"
-  };
+  var unreadCount = all.filter(function(n){ return n && !n.read; }).length;
 
-  var TITLES = {
-    success: "Order Delivered",
-    info: "Top-Up Update",
-    warning: "Low Wallet Balance",
-    error: "Payment Failed",
-    offer: "Upgrade Offer"
-  };
-
-  function tone(n){
-    var t = (n && n.type) || "info";
-    if (t === "success" || t === "error" || t === "warning" || t === "info") return t;
-    return "info";
-  }
-
-  function ago(ts){
-    var d = new Date(ts || Date.now());
-    var s = Math.max(1, Math.floor((Date.now() - d.getTime()) / 1000));
-    if (s < 60) return "Just now";
-    var m = Math.floor(s / 60);
-    if (m < 60) return m + (m === 1 ? " minute ago" : " minutes ago");
-    var hr = Math.floor(m / 60);
-    if (hr < 24) return hr + (hr === 1 ? " hour ago" : " hours ago");
-    var dy = Math.floor(hr / 24);
-    if (dy < 7) return dy + (dy === 1 ? " day ago" : " days ago");
-    var wk = Math.floor(dy / 7);
-    if (wk < 5) return wk + (wk === 1 ? " week ago" : " weeks ago");
-    return d.toLocaleDateString();
-  }
-
-  var rows = all.map(function(n){
-    var t = tone(n);
-    var title = (n && n.title) ? n.title : (TITLES[t] || "Notification");
-    var msg = (n && n.message) ? n.message : "";
-    return '<div class="nt-row">'
-      + '<div class="nt-ico">' + (ICONS[t] || ICONS.info) + '</div>'
-      + '<div class="nt-body">'
-      +   '<p class="nt-name">' + escapeHtml(title) + '</p>'
-      +   (msg ? '<p class="nt-desc">' + escapeHtml(msg) + '</p>' : '')
-      +   '<p class="nt-time">' + ago(n && n.at) + '</p>'
-      + '</div>'
-      + '<button type="button" class="nt-more" onclick="deleteNotification(\'' + escapeHtml(String((n && n.id) || "")) + '\')" aria-label="Options">'
-      +   '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
-      +   '<circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>'
-      + '</button>'
-      + '</div>';
-  }).join("");
-
-  return '<div class="nt-wrap">'
-    + '<div class="nt-head">'
-    +   '<button type="button" class="nt-back" onclick="navigate(\'home\')" aria-label="Back">'
-    +     '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4.5"/><path d="M11 5.5L4.5 12l6.5 6.5"/></svg>'
-    +   '</button>'
-    +   '<h1 class="nt-title">Notifications</h1>'
+  /* ---- header ---- */
+  var head = '<div class="ib-head">'
+    + '<div class="ib-head-main">'
+    +   '<p class="ib-eyebrow">Activity</p>'
+    +   '<h1 class="ib-title">Notifications</h1>'
+    +   '<p class="ib-sub">'
+    +     (all.length ? (unreadCount ? unreadCount + " unread · " + all.length + " total" : all.length + " total · all read") : "No activity yet")
+    +   '</p>'
     + '</div>'
-    + '<div class="nt-list">' + (rows || '<div class="nt-empty">No notifications yet</div>') + '</div>'
+    + (unreadCount ? '<button type="button" class="ib-readall" onclick="markNotificationsRead()">Mark all read</button>' : '')
     + '</div>';
+
+  /* ---- empty state: says what will appear here, not just "nothing" ---- */
+  if (!all.length) {
+    return '<div class="ib-page">' + head
+      + '<div class="ib-empty">'
+      +   '<div class="ib-empty-ico">' + ICON.spark + '</div>'
+      +   '<p class="ib-empty-title">You are all caught up</p>'
+      +   '<p class="ib-empty-copy">Order updates, wallet changes and account alerts will appear here the moment they happen.</p>'
+      + '</div></div>';
+  }
+
+  /* ---- group by day, preserving newest-first order ---- */
+  var order = ["Today", "Yesterday", "Earlier this week", "This month", "Older"];
+  var buckets = {};
+  all.forEach(function(n){
+    var g = groupOf(n && n.at);
+    (buckets[g] = buckets[g] || []).push(n);
+  });
+
+  var html = "";
+  order.forEach(function(g){
+    var list = buckets[g];
+    if (!list || !list.length) return;
+    html += '<div class="ib-day"><p class="ib-day-label">' + g + '</p>';
+    list.forEach(function(n){
+      var ico = kindOf(n);
+      var tone = toneOf(n);
+      var r   = routeFor(n);
+      var id  = escapeHtml(String((n && n.id) || ""));
+      var unread = (n && !n.read) ? "1" : "0";
+      html += '<button type="button" class="ib-item ib-tone-' + tone + '" data-unread="' + unread + '"'
+        +   ' onclick="navigate(\'' + r.page + '\')"'
+        +   ' aria-label="' + escapeHtml(r.label) + '">'
+        +   '<span class="ib-ico">' + (ICON[ico] || ICON.system) + '</span>'
+        +   '<span class="ib-main">'
+        +     '<span class="ib-row1">'
+        +       '<span class="ib-name">' + escapeHtml(titleFor(n)) + '</span>'
+        +       (unread === "1" ? '<span class="ib-dot" aria-label="unread"></span>' : '')
+        +       '<span class="ib-time">' + clockOf(n && n.at) + '</span>'
+        +     '</span>'
+        +     '<span class="ib-body">' + escapeHtml(String((n && n.message) || "")) + '</span>'
+        +   '</span>'
+        + '</button>';
+    });
+    html += "</div>";
+  });
+
+  return '<div class="ib-page">' + head + html + '</div>';
 }
 
 function escapePdfText(e){return String(e!=null?e:"").normalize("NFKD").replace(/[^\x20-\x7E]/g,"").replace(/([\\()])/g,"\\$1")}function createSimplePdf(e){const t=["BT","/F1 11 Tf","50 790 Td","15 TL"];e.forEach((s,l)=>{l&&t.push("T*"),t.push("("+escapePdfText(s)+") Tj")}),t.push("ET");const a=t.join(`
